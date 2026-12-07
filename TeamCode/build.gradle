@@ -27,3 +27,17 @@ android {
 dependencies {
     implementation project(':FtcRobotController')
 }
+
+// After any build of the robot app, copy the finished .apk into /dist at the top of the
+// project so it is easy to find. /dist is not checked into git.
+tasks.register('copyApkToDist', Copy) {
+    from layout.buildDirectory.dir('outputs/apk')
+    include '**/*.apk'
+    into rootProject.layout.projectDirectory.dir('dist')
+    eachFile { path = name }
+    includeEmptyDirs = false
+}
+
+tasks.matching { it.name ==~ /assemble(Debug|Release)/ }.configureEach {
+    finalizedBy 'copyApkToDist'
+}
