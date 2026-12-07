@@ -72,28 +72,29 @@ public class DriveCodeCommon extends LinearOpMode{
         ));
     }
 
+    /*
+     * The three intake servos move balls up to the launcher.
+     *   Right trigger: all three run, to load balls all the way up
+     *   Y:             only intakeOne and intakeThree run, to collect without feeding the launcher
+     *   X:             all three run backward, to spit balls out
+     */
     public void intake(MecanumDrive drive){
+        double oneAndThree = 0;
+        double two = 0;
         if(gamepad2.right_trigger_pressed){
-            drive.intakeTwo.setPower(-1.0);
+            oneAndThree = -1.0;
+            two = -1.0;
         }
         else if(gamepad2.x){
-            drive.intakeTwo.setPower(0.5);
+            oneAndThree = 0.5;
+            two = 0.5;
         }
-        else {
-            drive.intakeTwo.setPower(0);
+        else if(gamepad2.y){
+            oneAndThree = -1.0;
         }
-        if(gamepad2.y){
-            drive.intakeOne.setPower(-1.0);
-            drive.intakeThree.setPower(-1.0);
-        }
-        else if(gamepad2.x){
-            drive.intakeOne.setPower(0.5);
-            drive.intakeThree.setPower(0.5);
-        }
-        else {
-            drive.intakeOne.setPower(0);
-            drive.intakeThree.setPower(0);
-        }
+        drive.intakeOne.setPower(oneAndThree);
+        drive.intakeThree.setPower(oneAndThree);
+        drive.intakeTwo.setPower(two);
     }
     /**
      * Launcher speed for where the turret is pointing right now.
