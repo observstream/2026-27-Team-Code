@@ -8,9 +8,10 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 public class DriveForwardAuto extends LinearOpMode {
     @Override
     public void runOpMode() {
-        waitForStart();
+        // Set up the hardware during Init so config problems show up before the match starts
         Pose2d initialPose = new Pose2d(0, 63, Math.toRadians(90));
         MecanumDrive drive = new MecanumDrive(hardwareMap,initialPose);
+        waitForStart();
         drive.leftBack.setPower(-1.0);
         drive.leftFront.setPower(1.0);
         drive.rightBack.setPower(1.0);
