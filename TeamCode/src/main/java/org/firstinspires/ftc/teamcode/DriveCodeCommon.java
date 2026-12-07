@@ -3,10 +3,8 @@ package org.firstinspires.ftc.teamcode;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.Vector2d;
-import com.qualcomm.hardware.rev.RevBlinkinLedDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.teamcode.Prism.Color;
 import org.firstinspires.ftc.teamcode.Prism.GoBildaPrismDriver;
@@ -18,9 +16,18 @@ public class DriveCodeCommon extends LinearOpMode{
 
 
 
-    int GREEN_GREEN_MIN = 80;
-    int GREEN_RED_MAX = 70;
-    int GREEN_BLUE_MAX = 70;
+    // Turret positions in encoder ticks. Zero is wherever the turret sits when Init is pressed.
+    public static int TURRET_TICKS_PER_REV = 1479;
+    public static int TURRET_FRONT = 0;
+    public static int TURRET_RIGHT = -355;
+    public static int TURRET_BACK = 739;
+    public static int TURRET_LEFT = 355;
+
+    // Launcher speed (ticks per second) for each turret direction. Tune on the robot.
+    public static double FRONT_LAUNCH_VELOCITY = 1900;
+    public static double SIDE_LAUNCH_VELOCITY = 3200;
+    // Not tuned yet: there was no back shot before, so this starts at the front speed.
+    public static double BACK_LAUNCH_VELOCITY = 1900;
 
     double speed = 1.0;
     boolean turretManual = true;
@@ -38,7 +45,14 @@ public class DriveCodeCommon extends LinearOpMode{
         solid.setBrightness(100);
         solid.setIndexes(0, 23);           // first LED to last LED
         drive.lights.insertAndUpdateAnimation(GoBildaPrismDriver.LayerHeight.LAYER_0, solid);
+    }
 
+    /**
+     * Saves the current lights as what the Prism shows when it powers on.
+     * This writes to the Prism's permanent memory, so only run it from SaveLightsBootDefault,
+     * not at the start of every match.
+     */
+    public void saveLightsAsBootDefault(MecanumDrive drive){
         drive.lights.saveCurrentAnimationsToArtboard(GoBildaPrismDriver.Artboard.ARTBOARD_0);
         drive.lights.setDefaultBootArtboard(GoBildaPrismDriver.Artboard.ARTBOARD_0);
         drive.lights.enableDefaultBootArtboard(true);
@@ -81,36 +95,46 @@ public class DriveCodeCommon extends LinearOpMode{
             drive.intakeThree.setPower(0);
         }
     }
+    /**
+     * Launcher speed for where the turret is pointing right now.
+     * Picks whichever direction (front, side or back) the turret is closest to,
+     * so there is always a speed no matter where the turret is.
+     */
+    public double launchVelocityFor(int turretTicks){
+        int half = TURRET_TICKS_PER_REV / 2;
+        // Wrap to one turn, -half..half, so extra full turns don't matter
+        int wrapped = Math.floorMod(turretTicks + half, TURRET_TICKS_PER_REV) - half;
+        int fromFront = Math.abs(wrapped);
+        int side = Math.abs(TURRET_LEFT);
+        if (fromFront < side / 2) {
+            return FRONT_LAUNCH_VELOCITY;
+        } else if (fromFront > (side + half) / 2) {
+            return BACK_LAUNCH_VELOCITY;
+        }
+        return SIDE_LAUNCH_VELOCITY;
+    }
+
     public void shooter(MecanumDrive drive){
-        final int position1 = 0;      // up    = front
-        final int position2 = -355;   // right -370
-        final int position3 = 739;    // down  = back
-        final int position4 = 355;    // left 370
-        final int variance = 150;
         if(gamepad2.left_trigger > 0.5){
-            if (drive.turret.getCurrentPosition()%1479 > (position1 - variance) && drive.turret.getCurrentPosition()%1479 < (position1 + variance)){
-                drive.launcherOne.setVelocity(1900);//583
-            }
-            if ((drive.turret.getCurrentPosition()%1479 > (position2 - variance) && drive.turret.getCurrentPosition()%1479 < (position2 + variance) ) || (drive.turret.getCurrentPosition()%1479 > (position4-variance) && drive.turret.getCurrentPosition()%1479 < (position4+variance))){
-                drive.launcherOne.setVelocity(3200);
-            }
+            drive.launcherOne.setVelocity(launchVelocityFor(drive.turret.getCurrentPosition()));
         } else if (gamepad2.x) {
             drive.launcherOne.setVelocity(-500);
         } else{
             drive.launcherOne.setPower(0.0);
         }
-        int presetTarget = -1;
+        // Integer.MIN_VALUE means "no preset button pressed"
+        int presetTarget = Integer.MIN_VALUE;
         if (gamepad2.dpad_up) {
-            presetTarget = position1;
+            presetTarget = TURRET_FRONT;
         } else if (gamepad2.dpad_down) {
-            presetTarget = position3;
+            presetTarget = TURRET_BACK;
         } else if (gamepad2.dpad_right) {
-            presetTarget = position2;
+            presetTarget = TURRET_RIGHT;
         } else if (gamepad2.dpad_left) {
-            presetTarget = position4;
+            presetTarget = TURRET_LEFT;
         }
 
-        if (presetTarget != -1) {
+        if (presetTarget != Integer.MIN_VALUE) {
             // target first, then mode, then power: order matters
             drive.turret.setTargetPosition(presetTarget);
             drive.turret.setMode(DcMotor.RunMode.RUN_TO_POSITION);
@@ -131,7 +155,7 @@ public class DriveCodeCommon extends LinearOpMode{
             drive.turret.setPower(0.4);
             turretManual = false;
         }
-// no final else: leaving it alone lets it keep moving to the presetx`x`
+        // no final else: leaving it alone lets it keep moving to the preset
         /*if (gamepad2.left_bumper){
             drive.hood.setPosition(drive.hood.getPosition() - .1);
         } else if (gamepad2.right_bumper) {
