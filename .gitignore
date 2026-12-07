@@ -24,6 +24,9 @@ out/
 .gradle/
 build/
 
+# Copies of the built robot app (see TeamCode/build.gradle)
+/dist/
+
 # Local configuration file (sdk path, etc)
 local.properties
 
