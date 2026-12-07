@@ -16,8 +16,32 @@ apply plugin: 'com.android.application'
 apply from: '../build.common.gradle'
 apply from: '../build.dependencies.gradle'
 
+// The git commit this build was made from, with "+changes" if there were uncommitted edits.
+def gitText = { String... args ->
+    try {
+        return providers.exec {
+            commandLine(['git'] + args.toList())
+            workingDir rootDir
+            ignoreExitValue = true
+        }.standardOutput.asText.get().trim()
+    } catch (Exception ignored) {
+        return ''
+    }
+}
+def gitCommit = gitText('rev-parse', '--short', 'HEAD') ?: 'unknown'
+if (gitText('status', '--porcelain')) gitCommit += '+changes'
+
 android {
     namespace = 'org.firstinspires.ftc.teamcode'
+
+    // Build stamp: lets BuildInfo show exactly which build is on the robot.
+    buildFeatures {
+        buildConfig = true
+    }
+    defaultConfig {
+        buildConfigField 'String', 'BUILD_TIME', "\"${new Date().format('MMM dd HH:mm')}\""
+        buildConfigField 'String', 'GIT_COMMIT', "\"${gitCommit}\""
+    }
 
     packagingOptions {
         jniLibs.useLegacyPackaging true

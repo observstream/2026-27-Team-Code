@@ -114,6 +114,7 @@ public class TeamAuto extends OpMode {
         if (gamepad1.x) isRed = false;
         if (gamepad1.b) isRed = true;
 
+        telemetry.addData("Build", BuildInfo.STAMP);
         telemetry.addData("Alliance", isRed ? "RED" : "BLUE");
         telemetry.addLine("X = blue, B = red. Press Play when ready.");
         if (!odometryReady) {

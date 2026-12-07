@@ -12,6 +12,8 @@ public class driveCode extends DriveCodeCommon {
         // Set up the hardware during Init so config problems show up before the match starts
         MecanumDrive drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
         LIGHTS(drive);
+        telemetry.addData("Build", BuildInfo.STAMP);
+        telemetry.update();
         waitForStart();
         while (opModeIsActive()) {
             drives(drive);
