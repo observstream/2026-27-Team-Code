@@ -296,7 +296,7 @@ public final class MecanumDrive {
         // goBILDA Prism LED driver: configure as I2C device "goBILDA Prism" named "lights"
         lights = hardwareMap.get(GoBildaPrismDriver.class, "lights");
 
-        localizer = new ThreeDeadWheelLocalizer(hardwareMap, PARAMS.inPerTick, new Pose2d(0, 0, 0));
+        localizer = new ThreeDeadWheelLocalizer(hardwareMap, PARAMS.inPerTick, pose);
 
         FlightRecorder.write("MECANUM_PARAMS", PARAMS);
     }

@@ -54,6 +54,16 @@ public final class ThreeDeadWheelLocalizer implements Localizer {
         pose = initialPose;
     }
 
+    /** True once the pod positions have been measured (they are no longer the template defaults). */
+    public static boolean isCalibrated() {
+        return !(PARAMS.par0YTicks == 0.0 && PARAMS.par1YTicks == 1.0 && PARAMS.perpXTicks == 0.0);
+    }
+
+    // Raw encoder counts from the last update(), for checking that each pod is plugged in and counting
+    public int getPar0Ticks() { return lastPar0Pos; }
+    public int getPar1Ticks() { return lastPar1Pos; }
+    public int getPerpTicks() { return lastPerpPos; }
+
     @Override
     public void setPose(Pose2d pose) {
         this.pose = pose;
