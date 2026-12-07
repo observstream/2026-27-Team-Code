@@ -47,10 +47,12 @@ import org.firstinspires.ftc.teamcode.Prism.GoBildaPrismDriver;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.teamcode.mechanisms.Launcher;
 import org.firstinspires.ftc.teamcode.messages.DriveCommandMessage;
 import org.firstinspires.ftc.teamcode.messages.MecanumCommandMessage;
 import org.firstinspires.ftc.teamcode.messages.MecanumLocalizerInputsMessage;
 import org.firstinspires.ftc.teamcode.messages.PoseMessage;
+import org.firstinspires.ftc.teamcode.opmodes.RobotFactory;
 
 import java.lang.Math;
 import java.util.Arrays;
@@ -275,6 +277,8 @@ public final class MecanumDrive {
         rightFront.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         launcherOne.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        // Uses this robot's measured launcher top speed, once "Calibrate: Launcher" has saved one.
+        Launcher.applyCalibration(launcherOne, RobotFactory.loadCalibration().calibration);
         //launcherTwo.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         //launcherTwo.setDirection(DcMotorEx.Direction.REVERSE);

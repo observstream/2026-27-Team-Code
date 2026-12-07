@@ -60,7 +60,8 @@ import java.util.List;
  *  10. ManualFeedbackTuner           - tune axialGain, lateralGain, headingGain. (MecanumDrive)
  *  11. SplineTest                    - final check. The robot should follow a smooth S curve.
  *
- * TeamAuto only needs steps 1-8. Steps 9-11 are only needed for Road Runner trajectories.
+ * These are only needed for Road Runner trajectories. The routines in TeamSettings do not use
+ * them: they have their own, simpler calibration programs in the "Team Calibration" group.
  * Steps 6, 7, 9, 10 and 11 make the robot move on its own: give it room.
  */
 public final class TuningOpModes {

@@ -50,6 +50,7 @@ android {
 
 dependencies {
     implementation project(':FtcRobotController')
+    testImplementation 'junit:junit:4.13.2'
 }
 
 // After any build of the robot app, copy the finished .apk into /dist at the top of the
